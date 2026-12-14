@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: passdrive_postgres16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: passdrive_db
+      POSTGRES_USER: passdrive
+      POSTGRES_PASSWORD: passdrive
+    ports:
+      - "5432:5432"
+    volumes:
+      - passdrive_pg16_data:/var/lib/postgresql/data
+
+volumes:
+  passdrive_pg16_data:
