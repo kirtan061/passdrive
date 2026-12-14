@@ -1,0 +1,20 @@
+{
+  "name": "passdrive-web",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "public-website",
+    "user-panel",
+    "web-admin",
+    "staff-panel",
+    "shared-ui"
+  ],
+  "scripts": {
+    "dev:public": "npm --workspace=public-website run dev",
+    "dev:user": "npm --workspace=user-panel run dev",
+    "dev:admin": "npm --workspace=web-admin run dev",
+    "dev:staff": "npm --workspace=staff-panel run dev",
+    "build:public": "npm --workspace=public-website run build",
+    "build:all": "npm --workspaces --if-present run build"
+  }
+}
