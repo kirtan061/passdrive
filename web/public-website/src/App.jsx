@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { ShieldCheck, Phone, CheckCircle2, Award, CalendarCheck2 } from 'lucide-react';
 import { Header, Footer, Button } from '@passdrive/shared-ui';
 import { HeroVideoReel } from './components/HeroVideoReel';
@@ -6,6 +6,8 @@ import { PostcodeQuickCheck } from './components/PostcodeQuickCheck';
 import { TrustMetricsBanner } from './components/TrustMetricsBanner';
 import { FeaturedPackagesGrid } from './components/FeaturedPackagesGrid';
 import { StickyContactBar } from './components/StickyContactBar';
+import { BookAssessmentModal } from './components/BookAssessmentModal';
+import { FALLBACK_PACKAGES } from './data/packages';
 
 const INSTRUCTOR_STANDARDS = [
   {
@@ -26,6 +28,44 @@ const INSTRUCTOR_STANDARDS = [
 ];
 
 export function App() {
+  const [packages, setPackages] = useState(FALLBACK_PACKAGES);
+  const [bookingModal, setBookingModal] = useState({
+    isOpen: false,
+    packageSlug: '',
+    transmission: 'manual',
+    postcode: '',
+  });
+
+  const openBookingModal = useCallback(({ packageSlug = '', transmission = 'manual', postcode = '' } = {}) => {
+    setBookingModal({
+      isOpen: true,
+      packageSlug,
+      transmission,
+      postcode,
+    });
+  }, []);
+
+  const closeBookingModal = useCallback(() => {
+    setBookingModal((prev) => ({ ...prev, isOpen: false }));
+  }, []);
+
+  const handleBookPackage = useCallback(
+    (pkg) => {
+      openBookingModal({
+        packageSlug: pkg.slug,
+        transmission: pkg.transmission || 'manual',
+      });
+    },
+    [openBookingModal]
+  );
+
+  const handleBookPostcode = useCallback(
+    (postcode) => {
+      openBookingModal({ postcode });
+    },
+    [openBookingModal]
+  );
+
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-slateink">
       <Header />
@@ -55,12 +95,16 @@ export function App() {
                 </p>
 
                 {/* Postcode Quick-Check Input */}
-                <PostcodeQuickCheck />
+                <PostcodeQuickCheck onBookPostcode={handleBookPostcode} />
 
                 <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <Button variant="gold" size="lg" href="#packages">
+                  <Button
+                    variant="gold"
+                    size="lg"
+                    onClick={() => openBookingModal({ packageSlug: 'starter-assessment' })}
+                  >
                     <CalendarCheck2 className="h-5 w-5" aria-hidden="true" />
-                    Explore Lesson Packages
+                    Book 2-Hour Assessment
                   </Button>
                   <Button variant="outline" size="lg" href="tel:02033717755">
                     <Phone className="h-4 w-4" aria-hidden="true" />
@@ -96,7 +140,10 @@ export function App() {
         <TrustMetricsBanner />
 
         {/* Featured Lesson Packages Grid */}
-        <FeaturedPackagesGrid />
+        <FeaturedPackagesGrid
+          onBookPackage={handleBookPackage}
+          onPackagesLoaded={setPackages}
+        />
 
         {/* Instructor Excellence Band */}
         <section id="instructors" className="py-16 bg-white border-t border-racing-green-100">
@@ -130,6 +177,15 @@ export function App() {
 
       <Footer />
       <StickyContactBar />
+
+      <BookAssessmentModal
+        isOpen={bookingModal.isOpen}
+        onClose={closeBookingModal}
+        packages={packages}
+        initialPackageSlug={bookingModal.packageSlug}
+        initialTransmission={bookingModal.transmission}
+        initialPostcode={bookingModal.postcode}
+      />
     </div>
   );
 }

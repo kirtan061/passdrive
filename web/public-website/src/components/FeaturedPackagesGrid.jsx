@@ -1,62 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Clock, Sparkles, Phone } from 'lucide-react';
+import { Check, Clock, Sparkles, CalendarCheck2 } from 'lucide-react';
 import { Button } from '@passdrive/shared-ui';
+import { FALLBACK_PACKAGES } from '../data/packages';
 
-const FALLBACK_PACKAGES = [
-  {
-    id: 1,
-    slug: 'starter-assessment',
-    name: 'Starter Assessment',
-    transmission: 'manual',
-    hours: 2,
-    price_gbp: '72.00',
-    hourly_rate_gbp: '36.00',
-    badge: 'New Learner Offer',
-    is_featured: true,
-    summary: 'Ideal 2-hour introductory evaluation with a DVSA Grade A/B instructor.',
-    highlights: [
-      'Door-to-door pickup & drop-off',
-      'Personalised pass-plan roadmap',
-      'Manual or automatic dual-control car',
-    ],
-  },
-  {
-    id: 2,
-    slug: 'confidence-10-hour',
-    name: '10-Hour Confidence Block',
-    transmission: 'automatic',
-    hours: 10,
-    price_gbp: '350.00',
-    hourly_rate_gbp: '35.00',
-    badge: 'Most Popular',
-    is_featured: true,
-    summary: 'Build smooth city control, roundabout judgement, and manoeuvre precision.',
-    highlights: [
-      'Save £30 vs pay-as-you-go rate',
-      'Free digital pupil progress log',
-      'Priority evening & weekend slots',
-    ],
-  },
-  {
-    id: 3,
-    slug: 'fast-track-20-hour',
-    name: '20-Hour Fast-Track Intensive',
-    transmission: 'manual',
-    hours: 20,
-    price_gbp: '660.00',
-    hourly_rate_gbp: '33.00',
-    badge: 'Best Value',
-    is_featured: true,
-    summary: 'Accelerated test-ready tuition with mock exam simulation on local routes.',
-    highlights: [
-      'Full 40-min DVSA mock test included',
-      'Test-day car & instructor support',
-      '92% first-time pass methodology',
-    ],
-  },
-];
-
-export function FeaturedPackagesGrid() {
+export function FeaturedPackagesGrid({ onBookPackage, onPackagesLoaded }) {
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dataSource, setDataSource] = useState('api');
@@ -77,14 +24,17 @@ export function FeaturedPackagesGrid() {
         if (active && list.length > 0) {
           setPackages(list);
           setDataSource('api');
+          onPackagesLoaded?.(list);
         } else if (active) {
           setPackages(FALLBACK_PACKAGES);
           setDataSource('fallback');
+          onPackagesLoaded?.(FALLBACK_PACKAGES);
         }
       } catch {
         if (active) {
           setPackages(FALLBACK_PACKAGES);
           setDataSource('fallback');
+          onPackagesLoaded?.(FALLBACK_PACKAGES);
         }
       } finally {
         if (active) setLoading(false);
@@ -95,7 +45,7 @@ export function FeaturedPackagesGrid() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [onPackagesLoaded]);
 
   const filtered =
     filter === 'all'
@@ -248,11 +198,11 @@ export function FeaturedPackagesGrid() {
                       <Button
                         variant={isHighlighted ? 'gold' : 'primary'}
                         size="lg"
-                        href="tel:02033717755"
+                        onClick={() => onBookPackage?.(pkg)}
                         className="w-full"
                       >
-                        <Phone className="h-4 w-4" aria-hidden="true" />
-                        Book Package • 020 3371 7755
+                        <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
+                        Book {pkg.name}
                       </Button>
                     </div>
                   </article>
