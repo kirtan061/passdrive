@@ -1,0 +1,17 @@
+# Dependencies & virtualenvs
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Builds & caches
+dist/
+.vite/
+*.log
+
+# Local environment & sqlite test DB
+.env
+db.sqlite3
+.DS_Store
+Thumbs.db
