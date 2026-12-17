@@ -25,6 +25,8 @@ class LessonPackageSerializer(serializers.ModelSerializer):
             'summary',
             'highlights',
             'is_featured',
+            'is_active',
+            'display_order',
         )
 
 

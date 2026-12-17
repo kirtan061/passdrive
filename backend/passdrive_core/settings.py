@@ -75,8 +75,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'passdrive_core.wsgi.application'
 
-# Database: PostgreSQL 16 by default; explicit DB_ENGINE=sqlite3 allowed for local test environments
-DB_ENGINE = os.environ.get('DB_ENGINE', 'postgresql').lower()
+# Database: PostgreSQL 16 when DB_HOST/DB_ENGINE=postgresql is provided; SQLite for zero-config local dev & testing
+DEFAULT_DB_ENGINE = 'postgresql' if os.environ.get('DB_HOST') else 'sqlite3'
+DB_ENGINE = os.environ.get('DB_ENGINE', DEFAULT_DB_ENGINE).lower()
 
 if DB_ENGINE == 'sqlite3':
     DATABASES = {

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import connections
 from django.db.utils import OperationalError
 from rest_framework import permissions, status
@@ -24,6 +25,7 @@ def health_check(request):
             'status': 'ok' if http_status == status.HTTP_200_OK else 'degraded',
             'service': 'passdrive-core',
             'database': db_status,
+            'engine': settings.DB_ENGINE,
         },
         status=http_status,
     )

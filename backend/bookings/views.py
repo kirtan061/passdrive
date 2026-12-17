@@ -114,3 +114,38 @@ class StaffAssessmentEnquiryListView(generics.ListAPIView):
         if enquiry_status in dict(AssessmentEnquiry.Status.choices):
             queryset = queryset.filter(status=enquiry_status)
         return queryset
+
+
+class AdminPackageListCreateView(generics.ListCreateAPIView):
+    """Admin endpoint to list all packages or create a new lesson package."""
+
+    permission_classes = [IsStaffOrAdmin]
+    serializer_class = LessonPackageSerializer
+    queryset = LessonPackage.objects.all()
+    pagination_class = None
+
+
+class AdminPackageDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """Admin endpoint to update or remove a lesson package."""
+
+    permission_classes = [IsStaffOrAdmin]
+    serializer_class = LessonPackageSerializer
+    queryset = LessonPackage.objects.all()
+
+
+class StaffEnquiryStatusUpdateView(APIView):
+    """Staff/Admin endpoint to update public enquiry follow-up status."""
+
+    permission_classes = [IsStaffOrAdmin]
+
+    def patch(self, request, pk):
+        enquiry = AssessmentEnquiry.objects.filter(pk=pk).first()
+        if not enquiry:
+            return Response({'detail': 'Enquiry not found.'}, status=status.HTTP_404_NOT_FOUND)
+        next_status = request.data.get('status')
+        if next_status not in dict(AssessmentEnquiry.Status.choices):
+            return Response({'detail': 'Invalid enquiry status.'}, status=status.HTTP_400_BAD_REQUEST)
+        enquiry.status = next_status
+        enquiry.save(update_fields=['status'])
+        return Response(AssessmentEnquiryAdminSerializer(enquiry).data)
+

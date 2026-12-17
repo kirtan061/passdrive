@@ -68,7 +68,7 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-slateink">
-      <Header />
+      <Header portalHref="http://localhost:5174" />
 
       <main className="flex-1">
         {/* Hero Section */}
