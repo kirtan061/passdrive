@@ -110,14 +110,26 @@ export function App() {
       <Header
         appBadge="Web Admin"
         brandHref="http://localhost:5173"
-        navItems={[
-          { label: 'Overview', href: '#overview' },
-          { label: 'Instructors', href: '#instructors' },
-          { label: 'Packages', href: '#packages' },
-          { label: 'Billing', href: '#billing' },
-        ]}
-        ctaLabel="Public Site"
-        ctaHref="http://localhost:5173"
+        navItems={
+          user
+            ? [
+                { label: 'Overview', href: '#overview', onClick: () => setTab('overview') },
+                { label: 'Instructors', href: '#instructors', onClick: () => setTab('instructors') },
+                { label: 'Packages', href: '#packages', onClick: () => setTab('packages') },
+                { label: 'Billing', href: '#billing', onClick: () => setTab('billing') },
+              ]
+            : [{ label: 'Public Website', href: 'http://localhost:5173' }]
+        }
+        ctaLabel={user ? 'Sign Out' : 'Public Site'}
+        ctaHref={user ? undefined : 'http://localhost:5173'}
+        onCtaClick={
+          user
+            ? () => {
+                api.logout();
+                setUser(null);
+              }
+            : undefined
+        }
         portalLabel={null}
       />
 

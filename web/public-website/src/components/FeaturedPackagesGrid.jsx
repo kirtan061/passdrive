@@ -3,11 +3,17 @@ import { Check, Clock, Sparkles, CalendarCheck2 } from 'lucide-react';
 import { Button } from '@passdrive/shared-ui';
 import { FALLBACK_PACKAGES } from '../data/packages';
 
-export function FeaturedPackagesGrid({ onBookPackage, onPackagesLoaded }) {
+export function FeaturedPackagesGrid({ onBookPackage, onPackagesLoaded, filter: controlledFilter, onFilterChange }) {
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dataSource, setDataSource] = useState('api');
-  const [filter, setFilter] = useState('all');
+  const [localFilter, setLocalFilter] = useState('all');
+
+  const filter = controlledFilter || localFilter;
+  const setFilter = (val) => {
+    setLocalFilter(val);
+    onFilterChange?.(val);
+  };
 
   useEffect(() => {
     let active = true;

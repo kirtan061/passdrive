@@ -29,6 +29,13 @@ const INSTRUCTOR_STANDARDS = [
 
 export function App() {
   const [packages, setPackages] = useState(FALLBACK_PACKAGES);
+  const [packageFilter, setPackageFilter] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const c = new URLSearchParams(window.location.search).get('course');
+      if (c === 'manual' || c === 'automatic' || c === 'all') return c;
+    }
+    return 'all';
+  });
   const [bookingModal, setBookingModal] = useState({
     isOpen: false,
     packageSlug: '',
@@ -143,6 +150,8 @@ export function App() {
         <FeaturedPackagesGrid
           onBookPackage={handleBookPackage}
           onPackagesLoaded={setPackages}
+          filter={packageFilter}
+          onFilterChange={setPackageFilter}
         />
 
         {/* Instructor Excellence Band */}
@@ -175,7 +184,7 @@ export function App() {
         </section>
       </main>
 
-      <Footer />
+      <Footer isPublicSite onSelectCourse={setPackageFilter} />
       <StickyContactBar />
 
       <BookAssessmentModal

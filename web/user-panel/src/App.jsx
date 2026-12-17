@@ -230,15 +230,24 @@ export function App() {
         navItems={
           user
             ? [
-                { label: 'AI Readiness', href: '#overview' },
-                { label: 'Lessons & Book', href: '#lessons' },
-                { label: 'Skills & Mock Tests', href: '#skills' },
-                { label: 'Payments', href: '#billing' },
+                { label: 'AI Readiness', href: '#overview', onClick: () => setActiveTab('overview') },
+                { label: 'Lessons & Book', href: '#lessons', onClick: () => setActiveTab('lessons') },
+                { label: 'Skills & Mock Tests', href: '#skills', onClick: () => setActiveTab('skills') },
+                { label: 'Payments', href: '#billing', onClick: () => setActiveTab('billing') },
+                { label: `Alerts (${unreadCount})`, href: '#notifications', onClick: () => setActiveTab('notifications') },
               ]
             : [{ label: 'Public Website', href: 'http://localhost:5173' }]
         }
         ctaLabel={user ? 'Sign Out' : 'Public Site'}
-        ctaHref={user ? '#logout' : 'http://localhost:5173'}
+        ctaHref={user ? undefined : 'http://localhost:5173'}
+        onCtaClick={
+          user
+            ? () => {
+                api.logout();
+                setUser(null);
+              }
+            : undefined
+        }
         portalLabel={null}
       />
 

@@ -63,6 +63,7 @@ export function Header({
   phoneHref = 'tel:02033717755',
   ctaLabel = 'Book Lesson',
   ctaHref = '#packages',
+  onCtaClick,
   portalLabel = 'Pupil Login',
   portalHref = '#portal',
   appBadge,
@@ -110,7 +111,13 @@ export function Header({
           {navItems.map((item) => (
             <a
               key={item.label}
-              href={item.href}
+              href={item.href || '#'}
+              onClick={(e) => {
+                if (item.onClick) {
+                  e.preventDefault();
+                  item.onClick();
+                }
+              }}
               className="text-sm font-semibold text-slateink/80 hover:text-racing-green transition-colors"
             >
               {item.label}
@@ -125,7 +132,12 @@ export function Header({
               {portalLabel}
             </Button>
           ) : null}
-          <Button variant="primary" size="md" href={ctaHref}>
+          <Button
+            variant="primary"
+            size="md"
+            href={onCtaClick ? undefined : ctaHref}
+            onClick={onCtaClick}
+          >
             {ctaLabel}
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Button>
@@ -163,8 +175,14 @@ export function Header({
             {navItems.map((item) => (
               <a
                 key={item.label}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
+                href={item.href || '#'}
+                onClick={(e) => {
+                  if (item.onClick) {
+                    e.preventDefault();
+                    item.onClick();
+                  }
+                  setMobileOpen(false);
+                }}
                 className="rounded-xl px-3 py-2.5 text-base font-semibold text-slateink hover:bg-racing-green-50 hover:text-racing-green transition-colors"
               >
                 {item.label}
@@ -177,7 +195,16 @@ export function Header({
                 {portalLabel}
               </Button>
             ) : null}
-            <Button variant="primary" size="md" href={ctaHref} className="w-full" onClick={() => setMobileOpen(false)}>
+            <Button
+              variant="primary"
+              size="md"
+              href={onCtaClick ? undefined : ctaHref}
+              className="w-full"
+              onClick={() => {
+                if (onCtaClick) onCtaClick();
+                setMobileOpen(false);
+              }}
+            >
               {ctaLabel}
             </Button>
           </div>

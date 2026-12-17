@@ -149,13 +149,25 @@ export function App() {
       <Header
         appBadge="Staff & ADI Portal"
         brandHref="http://localhost:5173"
-        navItems={[
-          { label: 'Daily Diary', href: '#diary' },
-          { label: 'Pupil Skills & Mock Tests', href: '#skills' },
-          { label: 'Assessment Enquiries', href: '#enquiries' },
-        ]}
-        ctaLabel="Public Site"
-        ctaHref="http://localhost:5173"
+        navItems={
+          user
+            ? [
+                { label: 'Daily Diary', href: '#diary', onClick: () => setTab('diary') },
+                { label: 'Evaluate Skills & Mock Test', href: '#evaluate', onClick: () => setTab('evaluate') },
+                { label: 'Assessment Enquiries', href: '#enquiries', onClick: () => setTab('enquiries') },
+              ]
+            : [{ label: 'Public Website', href: 'http://localhost:5173' }]
+        }
+        ctaLabel={user ? 'Sign Out' : 'Public Site'}
+        ctaHref={user ? undefined : 'http://localhost:5173'}
+        onCtaClick={
+          user
+            ? () => {
+                api.logout();
+                setUser(null);
+              }
+            : undefined
+        }
         portalLabel={null}
       />
 
