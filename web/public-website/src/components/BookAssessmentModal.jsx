@@ -8,7 +8,7 @@ import {
   Phone,
   ShieldCheck,
 } from 'lucide-react';
-import { Button } from '@passdrive/shared-ui';
+import { Button, isStaticHostedWithoutApi } from '@passdrive/shared-ui';
 import { UK_POSTCODE_REGEX, normalizeUkPostcode } from '../data/packages';
 
 const PREFERRED_SLOTS = [
@@ -75,6 +75,17 @@ function BookAssessmentDialogContent({
     setSubmitting(true);
     const apiBase = import.meta.env.VITE_API_BASE_URL || '';
     const selectedPkg = packages.find((pkg) => pkg.slug === packageSlug);
+
+    if (isStaticHostedWithoutApi()) {
+      setConfirmation({
+        reference: `PD-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+        postcode: cleanedPostcode,
+        packageName: selectedPkg?.name || '2-Hour Starter Assessment',
+        mode: 'live-demo',
+      });
+      setSubmitting(false);
+      return;
+    }
 
     try {
       const res = await fetch(`${apiBase}/api/v1/public/enquiries/`, {

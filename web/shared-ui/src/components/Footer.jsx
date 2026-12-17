@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Phone, Mail, MapPin, ShieldCheck, Award, X } from 'lucide-react';
+import { getPortalUrls } from '../portalUrls';
 import { PassDriveLogo } from './Header';
 
 const LEGAL_COPY = {
@@ -23,23 +24,32 @@ export function Footer({
   phoneDisplay = '020 3371 7755',
   phoneHref = 'tel:02033717755',
   email = 'admissions@passdrive.co.uk',
-  publicBaseUrl = 'http://localhost:5173',
-  pupilPortalUrl = 'http://localhost:5174',
-  adminPortalUrl = 'http://localhost:5175',
-  staffPortalUrl = 'http://localhost:5176',
+  publicBaseUrl,
+  pupilPortalUrl,
+  adminPortalUrl,
+  staffPortalUrl,
   isPublicSite = false,
   onSelectCourse,
 }) {
+  const urls = getPortalUrls();
+  const resolvedPublicUrl = (publicBaseUrl || urls.publicUrl).replace(/\/$/, '');
+  const resolvedPupilUrl = pupilPortalUrl || urls.pupilUrl;
+  const resolvedAdminUrl = adminPortalUrl || urls.adminUrl;
+  const resolvedStaffUrl = staffPortalUrl || urls.staffUrl;
   const year = new Date().getFullYear();
   const [legalDoc, setLegalDoc] = useState(null);
 
   const isLocalPublic =
     isPublicSite ||
-    (typeof window !== 'undefined' && (window.location.port === '5173' || window.location.port === ''));
+    (typeof window !== 'undefined' &&
+      (window.location.port === '5173' ||
+        window.location.pathname === '/passdrive' ||
+        window.location.pathname === '/passdrive/' ||
+        window.location.pathname === '/passdrive/index.html'));
 
   const publicHref = (hash, courseFilter) => {
     if (isLocalPublic) return hash;
-    return courseFilter ? `${publicBaseUrl}/?course=${encodeURIComponent(courseFilter)}${hash}` : `${publicBaseUrl}/${hash}`;
+    return courseFilter ? `${resolvedPublicUrl}/?course=${encodeURIComponent(courseFilter)}${hash}` : `${resolvedPublicUrl}/${hash}`;
   };
 
   const handleCourseClick = (e, filterValue, hash = '#packages') => {
@@ -136,17 +146,17 @@ export function Footer({
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-racing-green-200">
                 <li>
-                  <a href={pupilPortalUrl} className="hover:text-white transition-colors">
+                  <a href={resolvedPupilUrl} className="hover:text-white transition-colors">
                     Pupil Progress Portal
                   </a>
                 </li>
                 <li>
-                  <a href={staffPortalUrl} className="hover:text-white transition-colors">
+                  <a href={resolvedStaffUrl} className="hover:text-white transition-colors">
                     ADI Instructor Hub
                   </a>
                 </li>
                 <li>
-                  <a href={adminPortalUrl} className="hover:text-white transition-colors">
+                  <a href={resolvedAdminUrl} className="hover:text-white transition-colors">
                     Operations Admin Console
                   </a>
                 </li>

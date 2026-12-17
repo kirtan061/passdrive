@@ -1,5 +1,13 @@
+import { handleDemoRequest } from './demoEngine';
+
 export function getApiBase() {
   return (import.meta?.env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
+}
+
+export function isStaticHostedWithoutApi() {
+  if (getApiBase()) return false;
+  if (typeof window === 'undefined') return false;
+  return !['localhost', '127.0.0.1'].includes(window.location.hostname);
 }
 
 export function createApiClient(storageKey = 'passdrive_tokens') {
@@ -21,19 +29,39 @@ export function createApiClient(storageKey = 'passdrive_tokens') {
   };
 
   async function request(path, { method = 'GET', body, auth = true } = {}) {
+    const tokens = readTokens();
+
+    // When deployed on GitHub Pages / static CDN with no Django backend configured,
+    // immediately serve the stateful PassDrive demo engine without failing network calls.
+    if (isStaticHostedWithoutApi()) {
+      return handleDemoRequest(path, {
+        method,
+        body,
+        token: auth ? tokens?.access : null,
+      });
+    }
+
     const base = getApiBase();
     const headers = { Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    const tokens = readTokens();
     if (auth && tokens?.access) {
       headers.Authorization = `Bearer ${tokens.access}`;
     }
 
-    let res = await fetch(`${base}${path}`, {
-      method,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
+    let res;
+    try {
+      res = await fetch(`${base}${path}`, {
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      return handleDemoRequest(path, {
+        method,
+        body,
+        token: auth ? tokens?.access : null,
+      });
+    }
 
     if (res.status === 401 && auth && tokens?.refresh) {
       const refreshRes = await fetch(`${base}/api/v1/auth/token/refresh/`, {

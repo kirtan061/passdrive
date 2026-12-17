@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MapPin, CheckCircle2, AlertCircle, ArrowRight, Loader2, CalendarCheck2 } from 'lucide-react';
-import { Button } from '@passdrive/shared-ui';
+import { Button, isStaticHostedWithoutApi } from '@passdrive/shared-ui';
 import { UK_POSTCODE_REGEX, normalizeUkPostcode } from '../data/packages';
 
 const FALLBACK_COVERAGE_ZONES = [
@@ -67,6 +67,12 @@ export function PostcodeQuickCheck({ onBookPostcode }) {
 
     setChecking(true);
     const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+
+    if (isStaticHostedWithoutApi()) {
+      setResult(lookupFallbackZone(cleaned));
+      setChecking(false);
+      return;
+    }
 
     try {
       const res = await fetch(

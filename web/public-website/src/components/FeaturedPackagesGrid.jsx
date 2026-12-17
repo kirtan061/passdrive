@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Clock, Sparkles, CalendarCheck2 } from 'lucide-react';
-import { Button } from '@passdrive/shared-ui';
+import { Button, isStaticHostedWithoutApi } from '@passdrive/shared-ui';
 import { FALLBACK_PACKAGES } from '../data/packages';
 
 export function FeaturedPackagesGrid({ onBookPackage, onPackagesLoaded, filter: controlledFilter, onFilterChange }) {
@@ -20,6 +20,15 @@ export function FeaturedPackagesGrid({ onBookPackage, onPackagesLoaded, filter: 
     const apiBase = import.meta.env.VITE_API_BASE_URL || '';
 
     async function loadPackages() {
+      if (isStaticHostedWithoutApi()) {
+        if (active) {
+          setPackages(FALLBACK_PACKAGES);
+          setDataSource('live-demo');
+          onPackagesLoaded?.(FALLBACK_PACKAGES);
+          setLoading(false);
+        }
+        return;
+      }
       try {
         const res = await fetch(`${apiBase}/api/v1/public/packages/`, {
           headers: { Accept: 'application/json' },

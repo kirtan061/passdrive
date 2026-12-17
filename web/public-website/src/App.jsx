@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { ShieldCheck, Phone, CheckCircle2, Award, CalendarCheck2 } from 'lucide-react';
-import { Header, Footer, Button } from '@passdrive/shared-ui';
+import { Header, Footer, Button, getPortalUrls } from '@passdrive/shared-ui';
 import { HeroVideoReel } from './components/HeroVideoReel';
 import { PostcodeQuickCheck } from './components/PostcodeQuickCheck';
 import { TrustMetricsBanner } from './components/TrustMetricsBanner';
@@ -73,9 +73,11 @@ export function App() {
     [openBookingModal]
   );
 
+  const { pupilUrl } = getPortalUrls();
+
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-slateink">
-      <Header portalHref="http://localhost:5174" />
+      <Header portalHref={pupilUrl} />
 
       <main className="flex-1">
         {/* Hero Section */}

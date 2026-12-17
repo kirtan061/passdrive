@@ -14,7 +14,7 @@ import {
   TrendingUp,
   UserPlus,
 } from 'lucide-react';
-import { Button, Footer, Header, createApiClient } from '@passdrive/shared-ui';
+import { Button, Footer, Header, createApiClient, getPortalUrls } from '@passdrive/shared-ui';
 
 const api = createApiClient('passdrive_pupil_tokens');
 
@@ -245,12 +245,13 @@ export function App() {
   };
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
+  const { publicUrl } = getPortalUrls();
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-slateink">
       <Header
         appBadge="Pupil Portal"
-        brandHref="http://localhost:5173"
+        brandHref={publicUrl}
         navItems={
           user
             ? [
@@ -260,10 +261,10 @@ export function App() {
                 { label: 'Payments', href: '#billing', onClick: () => setActiveTab('billing') },
                 { label: `Alerts (${unreadCount})`, href: '#notifications', onClick: () => setActiveTab('notifications') },
               ]
-            : [{ label: 'Public Website', href: 'http://localhost:5173' }]
+            : [{ label: 'Public Website', href: publicUrl }]
         }
         ctaLabel={user ? 'Sign Out' : 'Public Site'}
-        ctaHref={user ? null : 'http://localhost:5173'}
+        ctaHref={user ? null : publicUrl}
         onCtaClick={user ? handleLogout : undefined}
         portalLabel={null}
       />

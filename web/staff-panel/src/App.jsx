@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
-import { Button, Footer, Header, createApiClient } from '@passdrive/shared-ui';
+import { Button, Footer, Header, createApiClient, getPortalUrls } from '@passdrive/shared-ui';
 
 const api = createApiClient('passdrive_staff_tokens');
 
@@ -165,11 +165,13 @@ export function App() {
     await loadStaffData();
   };
 
+  const { publicUrl } = getPortalUrls();
+
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-slateink">
       <Header
         appBadge="Staff & ADI Portal"
-        brandHref="http://localhost:5173"
+        brandHref={publicUrl}
         navItems={
           user
             ? [
@@ -177,10 +179,10 @@ export function App() {
                 { label: 'Evaluate Skills & Mock Test', href: '#evaluate', onClick: () => setTab('evaluate') },
                 { label: 'Assessment Enquiries', href: '#enquiries', onClick: () => setTab('enquiries') },
               ]
-            : [{ label: 'Public Website', href: 'http://localhost:5173' }]
+            : [{ label: 'Public Website', href: publicUrl }]
         }
         ctaLabel={user ? 'Sign Out' : 'Public Site'}
-        ctaHref={user ? null : 'http://localhost:5173'}
+        ctaHref={user ? null : publicUrl}
         onCtaClick={user ? handleLogout : undefined}
         portalLabel={null}
       />

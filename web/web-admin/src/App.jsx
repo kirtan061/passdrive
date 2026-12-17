@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BarChart3, CreditCard, LogOut, Package, ShieldCheck, Users } from 'lucide-react';
-import { Button, Footer, Header, createApiClient } from '@passdrive/shared-ui';
+import { Button, Footer, Header, createApiClient, getPortalUrls } from '@passdrive/shared-ui';
 
 const api = createApiClient('passdrive_admin_tokens');
 
@@ -126,11 +126,13 @@ export function App() {
     await loadAdminData();
   };
 
+  const { publicUrl } = getPortalUrls();
+
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-slateink">
       <Header
         appBadge="Web Admin"
-        brandHref="http://localhost:5173"
+        brandHref={publicUrl}
         navItems={
           user
             ? [
@@ -139,10 +141,10 @@ export function App() {
                 { label: 'Packages', href: '#packages', onClick: () => setTab('packages') },
                 { label: 'Billing', href: '#billing', onClick: () => setTab('billing') },
               ]
-            : [{ label: 'Public Website', href: 'http://localhost:5173' }]
+            : [{ label: 'Public Website', href: publicUrl }]
         }
         ctaLabel={user ? 'Sign Out' : 'Public Site'}
-        ctaHref={user ? null : 'http://localhost:5173'}
+        ctaHref={user ? null : publicUrl}
         onCtaClick={user ? handleLogout : undefined}
         portalLabel={null}
       />
