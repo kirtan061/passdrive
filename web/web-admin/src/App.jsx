@@ -55,14 +55,35 @@ export function App() {
     }
   }, [loadAdminData]);
 
+  const [authNotice, setAuthNotice] = useState('');
+
+  const handleLogout = useCallback(() => {
+    api.logout();
+    setUser(null);
+    setOverview(null);
+    setInstructors([]);
+    setPackages([]);
+    setPayments([]);
+    setBanner('');
+    setAuthError('');
+    setAuthNotice('You have signed out safely.');
+  }, []);
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setAuthError('');
+    setAuthNotice('');
     setBusy(true);
     try {
-      await api.login(username, password);
+      const me = await api.login(username, password);
+      if (!['staff', 'admin'].includes(me.role)) {
+        api.logout();
+        throw new Error('This console requires a Staff or Admin account (e.g. admin_passdrive).');
+      }
       await loadAdminData();
     } catch (err) {
+      api.logout();
+      setUser(null);
       setAuthError(err.message);
     } finally {
       setBusy(false);
@@ -121,15 +142,8 @@ export function App() {
             : [{ label: 'Public Website', href: 'http://localhost:5173' }]
         }
         ctaLabel={user ? 'Sign Out' : 'Public Site'}
-        ctaHref={user ? undefined : 'http://localhost:5173'}
-        onCtaClick={
-          user
-            ? () => {
-                api.logout();
-                setUser(null);
-              }
-            : undefined
-        }
+        ctaHref={user ? null : 'http://localhost:5173'}
+        onCtaClick={user ? handleLogout : undefined}
         portalLabel={null}
       />
 
@@ -144,11 +158,16 @@ export function App() {
               Academy Admin Console
             </span>
             <h1 className="text-2xl font-extrabold text-racing-green-900">PassDrive Operations Sign In</h1>
+            {authNotice && (
+              <p className="rounded-xl bg-racing-green-50 border border-racing-green-200 px-3 py-2 text-xs font-semibold text-racing-green-900">
+                {authNotice}
+              </p>
+            )}
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Admin Username"
+              placeholder="Admin Username or Email"
               className="w-full rounded-xl border border-racing-green-200 px-3.5 py-2.5 text-sm"
             />
             <input
@@ -201,10 +220,7 @@ export function App() {
                 })}
                 <button
                   type="button"
-                  onClick={() => {
-                    api.logout();
-                    setUser(null);
-                  }}
+                  onClick={handleLogout}
                   className="inline-flex items-center gap-1 rounded-xl border border-racing-green-200 px-3 py-2 text-xs font-semibold"
                 >
                   <LogOut className="h-3.5 w-3.5" />

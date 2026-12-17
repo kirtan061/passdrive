@@ -47,3 +47,11 @@ class CoreBackendSmokeTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn('access', response.json())
         self.assertIn('refresh', response.json())
+
+        email_res = self.client.post(
+            '/api/v1/auth/token/',
+            {'username': 'pupil1@passdrive.co.uk', 'password': 'StrongTestPassword123!'},
+            format='json',
+        )
+        self.assertEqual(email_res.status_code, status.HTTP_200_OK)
+        self.assertIn('access', email_res.json())

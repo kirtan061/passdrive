@@ -2,8 +2,17 @@ from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView
 
-from .serializers import PupilRegisterSerializer, UserSummarySerializer
+from .serializers import (
+    FlexibleTokenObtainPairSerializer,
+    PupilRegisterSerializer,
+    UserSummarySerializer,
+)
+
+
+class FlexibleTokenObtainPairView(TokenObtainPairView):
+    serializer_class = FlexibleTokenObtainPairSerializer
 
 
 class RegisterPupilView(APIView):

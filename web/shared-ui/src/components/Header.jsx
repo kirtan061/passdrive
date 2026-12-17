@@ -135,7 +135,7 @@ export function Header({
           <Button
             variant="primary"
             size="md"
-            href={onCtaClick ? undefined : ctaHref}
+            href={onCtaClick ? null : ctaHref}
             onClick={onCtaClick}
           >
             {ctaLabel}
@@ -198,7 +198,7 @@ export function Header({
             <Button
               variant="primary"
               size="md"
-              href={onCtaClick ? undefined : ctaHref}
+              href={onCtaClick ? null : ctaHref}
               className="w-full"
               onClick={() => {
                 if (onCtaClick) onCtaClick();

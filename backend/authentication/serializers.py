@@ -1,10 +1,23 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from bookings.models import normalize_uk_postcode
 from pupils.models import Notification, PupilProfile, create_notification
 
 User = get_user_model()
+
+
+class FlexibleTokenObtainPairSerializer(TokenObtainPairSerializer):
+    """Allow PassDrive users to authenticate using either username or email address."""
+
+    def validate(self, attrs):
+        identifier = (attrs.get('username') or '').strip()
+        if '@' in identifier:
+            matched = User.objects.filter(email__iexact=identifier).first()
+            if matched:
+                attrs['username'] = matched.get_username()
+        return super().validate(attrs)
 
 
 class UserSummarySerializer(serializers.ModelSerializer):

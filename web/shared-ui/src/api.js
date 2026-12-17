@@ -69,9 +69,10 @@ export function createApiClient(storageKey = 'passdrive_tokens') {
   }
 
   async function login(username, password) {
+    writeTokens(null);
     const tokens = await request('/api/v1/auth/token/', {
       method: 'POST',
-      body: { username, password },
+      body: { username: (username || '').trim(), password },
       auth: false,
     });
     writeTokens(tokens);

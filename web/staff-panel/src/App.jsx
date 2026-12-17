@@ -84,14 +84,35 @@ export function App() {
     }
   }, [user, selectedPupilId]);
 
+  const [authNotice, setAuthNotice] = useState('');
+
+  const handleLogout = useCallback(() => {
+    api.logout();
+    setUser(null);
+    setBookings([]);
+    setPupils([]);
+    setEnquiries([]);
+    setPupilReadiness(null);
+    setBanner('');
+    setAuthError('');
+    setAuthNotice('You have signed out safely.');
+  }, []);
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setAuthError('');
+    setAuthNotice('');
     setBusy(true);
     try {
-      await api.login(username, password);
+      const me = await api.login(username, password);
+      if (!['instructor', 'staff', 'admin'].includes(me.role)) {
+        api.logout();
+        throw new Error('This portal requires an Instructor, Staff, or Admin account.');
+      }
       await loadStaffData();
     } catch (err) {
+      api.logout();
+      setUser(null);
       setAuthError(err.message);
     } finally {
       setBusy(false);
@@ -159,15 +180,8 @@ export function App() {
             : [{ label: 'Public Website', href: 'http://localhost:5173' }]
         }
         ctaLabel={user ? 'Sign Out' : 'Public Site'}
-        ctaHref={user ? undefined : 'http://localhost:5173'}
-        onCtaClick={
-          user
-            ? () => {
-                api.logout();
-                setUser(null);
-              }
-            : undefined
-        }
+        ctaHref={user ? null : 'http://localhost:5173'}
+        onCtaClick={user ? handleLogout : undefined}
         portalLabel={null}
       />
 
@@ -182,11 +196,16 @@ export function App() {
               DVSA Instructor &amp; Staff Login
             </span>
             <h1 className="text-2xl font-extrabold text-racing-green-900">ADI Diary &amp; Evaluation Hub</h1>
+            {authNotice && (
+              <p className="rounded-xl bg-racing-green-50 border border-racing-green-200 px-3 py-2 text-xs font-semibold text-racing-green-900">
+                {authNotice}
+              </p>
+            )}
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="ADI Username"
+              placeholder="ADI Username or Email"
               className="w-full rounded-xl border border-racing-green-200 px-3.5 py-2.5 text-sm"
             />
             <input
@@ -237,10 +256,7 @@ export function App() {
                 })}
                 <button
                   type="button"
-                  onClick={() => {
-                    api.logout();
-                    setUser(null);
-                  }}
+                  onClick={handleLogout}
                   className="inline-flex items-center gap-1 rounded-xl border border-racing-green-200 px-3 py-2 text-xs font-semibold text-slateink"
                 >
                   <LogOut className="h-3.5 w-3.5" />

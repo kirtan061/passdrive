@@ -1,8 +1,8 @@
 from django.contrib import admin
 from django.urls import path
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.views import TokenRefreshView
 
-from authentication.views import MeView, RegisterPupilView
+from authentication.views import FlexibleTokenObtainPairView, MeView, RegisterPupilView
 from billing.views import AdminOverviewView, PaymentListCreateView, PaymentMarkPaidView
 from bookings.views import (
     AdminPackageDetailView,
@@ -34,7 +34,7 @@ urlpatterns = [
     path('api/health/', health_check, name='api-health'),
     # Auth & Identity
     path('api/v1/auth/register/', RegisterPupilView.as_view(), name='auth-register'),
-    path('api/v1/auth/token/', TokenObtainPairView.as_view(), name='token-obtain-pair'),
+    path('api/v1/auth/token/', FlexibleTokenObtainPairView.as_view(), name='token-obtain-pair'),
     path('api/v1/auth/token/refresh/', TokenRefreshView.as_view(), name='token-refresh'),
     path('api/v1/auth/me/', MeView.as_view(), name='auth-me'),
     # Public Acquisition
