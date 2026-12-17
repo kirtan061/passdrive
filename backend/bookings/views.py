@@ -28,6 +28,18 @@ class IsStaffOrAdmin(permissions.BasePermission):
         )
 
 
+class IsStaffAdiOrAdmin(permissions.BasePermission):
+    """Allow access to authenticated PassDrive instructors (ADIs), staff, or admins."""
+
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(
+            user
+            and user.is_authenticated
+            and (user.is_staff or getattr(user, 'role', None) in ('instructor', 'staff', 'admin'))
+        )
+
+
 class PublicPackageListView(generics.ListAPIView):
     """Open public endpoint returning featured PassDrive lesson packages."""
 
@@ -102,9 +114,9 @@ class PublicAssessmentEnquiryCreateView(generics.CreateAPIView):
 
 
 class StaffAssessmentEnquiryListView(generics.ListAPIView):
-    """Authenticated endpoint for staff and admin teams to review pupil enquiries."""
+    """Authenticated endpoint for instructors, staff, and admin teams to review pupil enquiries."""
 
-    permission_classes = [IsStaffOrAdmin]
+    permission_classes = [IsStaffAdiOrAdmin]
     serializer_class = AssessmentEnquiryAdminSerializer
     pagination_class = None
 
@@ -134,9 +146,9 @@ class AdminPackageDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class StaffEnquiryStatusUpdateView(APIView):
-    """Staff/Admin endpoint to update public enquiry follow-up status."""
+    """Instructor/Staff/Admin endpoint to update public enquiry follow-up status."""
 
-    permission_classes = [IsStaffOrAdmin]
+    permission_classes = [IsStaffAdiOrAdmin]
 
     def patch(self, request, pk):
         enquiry = AssessmentEnquiry.objects.filter(pk=pk).first()
