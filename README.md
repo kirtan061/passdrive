@@ -2,6 +2,12 @@
 
 **PassDrive UK** is an online driving school management platform built with **Python + Django + Django REST Framework** and a **React + Vite + Tailwind CSS** monorepo (`#0E4D47` British Racing Green & `#8C6A1F` Gold).
 
+## Live Deployed Portals
+- **Public Website**: https://kirtan061.github.io/passdrive/
+- **Pupil Portal**: https://kirtan061.github.io/passdrive/pupil/
+- **ADI & Staff Portal**: https://kirtan061.github.io/passdrive/staff/
+- **Operations Admin Console**: https://kirtan061.github.io/passdrive/admin/
+
 ## Architecture Overview
 
 ### Backend (`backend/` — Python 3 + Django + DRF + SimpleJWT)
