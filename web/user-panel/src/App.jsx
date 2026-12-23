@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  Download,
   Eye,
   EyeOff,
   LogOut,
@@ -14,7 +15,14 @@ import {
   TrendingUp,
   UserPlus,
 } from 'lucide-react';
-import { Button, Footer, Header, createApiClient, getPortalUrls } from '@passdrive/shared-ui';
+import {
+  Button,
+  Footer,
+  Header,
+  buildReadinessReportText,
+  createApiClient,
+  getPortalUrls,
+} from '@passdrive/shared-ui';
 
 const api = createApiClient('passdrive_pupil_tokens');
 
@@ -242,6 +250,18 @@ export function App() {
   const handleMarkNotifRead = async (id) => {
     await api.request(`/api/v1/notifications/${id}/read/`, { method: 'POST' });
     await loadDashboard();
+  };
+
+  const handleDownloadReadinessReport = () => {
+    if (!readiness) return;
+    const text = buildReadinessReportText(user, readiness);
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `passdrive-readiness-${user?.username || 'pupil'}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
@@ -500,9 +520,19 @@ export function App() {
                     ))}
                   </div>
 
-                  <div className="rounded-2xl bg-ivory border border-gold-200 p-4 text-xs leading-relaxed text-racing-green-900">
-                    <strong className="text-gold-700">AI Examiner Recommendation: </strong>
-                    {readiness.ai_recommendation}
+                  <div className="rounded-2xl bg-ivory border border-gold-200 p-4 text-xs leading-relaxed text-racing-green-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <strong className="text-gold-700">AI Examiner Recommendation: </strong>
+                      {readiness.ai_recommendation}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleDownloadReadinessReport}
+                      className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-racing-green-200 bg-white px-3 py-2 text-xs font-bold text-racing-green hover:bg-racing-green hover:text-white transition-colors"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Download Report
+                    </button>
                   </div>
                 </div>
 
@@ -543,6 +573,38 @@ export function App() {
                       ))
                     )}
                   </div>
+
+                  {Array.isArray(readiness.category_breakdown) && (
+                    <div className="rounded-3xl bg-white p-5 shadow-card border border-racing-green-100 space-y-3">
+                      <h2 className="text-sm font-bold text-racing-green-900">
+                        DVSA 5-Category Syllabus Coverage
+                      </h2>
+                      <div className="space-y-2.5">
+                        {readiness.category_breakdown.map((cat) => (
+                          <div key={cat.category} className="space-y-1">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-semibold text-racing-green-900">{cat.category}</span>
+                              <span className="font-mono text-[11px] font-bold text-slateink/70">
+                                {cat.evaluated_skills > 0 ? `${cat.avg_rating}/5` : 'Pending'}
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full rounded-full bg-racing-green-50 overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${
+                                  cat.status === 'mastered'
+                                    ? 'bg-racing-green'
+                                    : cat.status === 'improving'
+                                      ? 'bg-gold'
+                                      : 'bg-racing-green-100'
+                                }`}
+                                style={{ width: `${cat.mastery_pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

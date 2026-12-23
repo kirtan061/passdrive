@@ -1,3 +1,5 @@
+import { summarizeSkillsByLatest } from './readinessHelpers';
+
 const DEMO_DB_KEY = 'passdrive_live_demo_db_v1';
 
 function createInitialDb() {
@@ -485,18 +487,7 @@ function computeReadiness(db, pupilId) {
     .reduce((s, b) => s + Number(b.duration_hours || 0), 0);
 
   const pupilSkills = db.skills.filter((s) => s.pupil === pupilId);
-  const avgRating = pupilSkills.length
-    ? pupilSkills.reduce((s, ev) => s + Number(ev.rating || 0), 0) / pupilSkills.length
-    : 0;
-  const weakAreas = pupilSkills
-    .filter((ev) => ev.rating <= 3)
-    .slice(0, 4)
-    .map((ev) => ({
-      skill: ev.skill_name,
-      category: ev.category,
-      rating: ev.rating,
-      notes: ev.notes || 'Practice more with instructor.',
-    }));
+  const { avgRating, weakAreas, categoryBreakdown } = summarizeSkillsByLatest(pupilSkills);
 
   const hoursScore = Math.round(Math.min(1, completedHours / 30) * 250) / 10;
   const skillScore = avgRating >= 1 ? Math.round(Math.max(0, Math.min(40, ((avgRating - 1) / 4) * 40)) * 10) / 10 : 0;
@@ -538,6 +529,7 @@ function computeReadiness(db, pupilId) {
     scheduled_hours: scheduledHours,
     avg_skill_rating: Number(avgRating.toFixed(2)),
     weak_areas: weakAreas,
+    category_breakdown: categoryBreakdown,
     latest_mock: latestMock,
     factor_breakdown: [
       { label: 'Practical Lesson Hours', score: hoursScore, max: 25 },

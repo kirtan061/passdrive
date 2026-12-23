@@ -302,25 +302,46 @@ export function App() {
 
             {tab === 'evaluate' && (
               <div className="space-y-6">
-                <div className="rounded-3xl bg-white p-5 shadow-card border border-racing-green-100 flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <label className="text-xs font-bold text-racing-green-900">Select Pupil:</label>
-                    <select
-                      value={selectedPupilId}
-                      onChange={(e) => setSelectedPupilId(e.target.value)}
-                      className="rounded-xl border border-racing-green-200 px-3.5 py-2 text-xs font-bold"
-                    >
-                      {pupils.map((p) => (
-                        <option key={p.user_id} value={p.user_id}>
-                          {p.full_name} ({p.postcode})
-                        </option>
-                      ))}
-                    </select>
+                <div className="rounded-3xl bg-white p-5 shadow-card border border-racing-green-100 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <label className="text-xs font-bold text-racing-green-900">Select Pupil:</label>
+                      <select
+                        value={selectedPupilId}
+                        onChange={(e) => setSelectedPupilId(e.target.value)}
+                        className="rounded-xl border border-racing-green-200 px-3.5 py-2 text-xs font-bold"
+                      >
+                        {pupils.map((p) => (
+                          <option key={p.user_id} value={p.user_id}>
+                            {p.full_name} ({p.postcode})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {pupilReadiness && (
+                      <div className="inline-flex items-center gap-2 rounded-xl bg-racing-green-50 px-4 py-2 text-xs font-bold text-racing-green-900 border border-racing-green-200">
+                        <TrendingUp className="h-4 w-4 text-racing-green" />
+                        AI Test Readiness: {pupilReadiness.readiness_score}% ({pupilReadiness.status_band})
+                      </div>
+                    )}
                   </div>
-                  {pupilReadiness && (
-                    <div className="inline-flex items-center gap-2 rounded-xl bg-racing-green-50 px-4 py-2 text-xs font-bold text-racing-green-900 border border-racing-green-200">
-                      <TrendingUp className="h-4 w-4 text-racing-green" />
-                      AI Test Readiness: {pupilReadiness.readiness_score}% ({pupilReadiness.status_band})
+
+                  {Array.isArray(pupilReadiness?.category_breakdown) && (
+                    <div className="flex flex-wrap gap-2 pt-1 border-t border-racing-green-100">
+                      {pupilReadiness.category_breakdown.map((cat) => (
+                        <span
+                          key={cat.category}
+                          className={`rounded-full px-3 py-1 text-[11px] font-semibold border ${
+                            cat.status === 'mastered'
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                              : cat.status === 'improving'
+                                ? 'bg-amber-50 border-amber-200 text-amber-800'
+                                : 'bg-ivory border-racing-green-100 text-slateink/70'
+                          }`}
+                        >
+                          {cat.category}: {cat.evaluated_skills > 0 ? `${cat.avg_rating}/5` : 'Pending'}
+                        </span>
+                      ))}
                     </div>
                   )}
                 </div>

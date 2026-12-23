@@ -1,4 +1,4 @@
-from django.db.models import Avg, Sum
+from django.db.models import Sum
 
 from .models import LessonBooking, MockTestRecord, SkillEvaluation
 
@@ -28,11 +28,17 @@ def predict_test_readiness(pupil_user) -> dict:
     )
 
     skills_qs = SkillEvaluation.objects.filter(pupil=pupil_user)
-    avg_rating = float(skills_qs.aggregate(avg=Avg('rating'))['avg'] or 0.0)
     latest_by_skill = {}
-    for ev in skills_qs.order_by('-evaluated_at'):
+    for ev in skills_qs.order_by('-evaluated_at', '-id'):
         if ev.skill_name not in latest_by_skill:
             latest_by_skill[ev.skill_name] = ev
+
+    latest_values = list(latest_by_skill.values())
+    avg_rating = (
+        sum(ev.rating for ev in latest_values) / len(latest_values)
+        if latest_values
+        else 0.0
+    )
 
     weak_areas = [
         {
@@ -41,9 +47,29 @@ def predict_test_readiness(pupil_user) -> dict:
             'rating': ev.rating,
             'notes': ev.notes or 'Practice more with instructor.',
         }
-        for ev in latest_by_skill.values()
+        for ev in latest_values
         if ev.rating <= 3
     ]
+
+    category_breakdown = []
+    for category_value in SkillEvaluation.Category.values:
+        matching = [ev for ev in latest_values if ev.category == category_value]
+        cat_avg = round(sum(ev.rating for ev in matching) / len(matching), 2) if matching else 0.0
+        category_breakdown.append(
+            {
+                'category': category_value,
+                'evaluated_skills': len(matching),
+                'avg_rating': cat_avg,
+                'mastery_pct': int(round((cat_avg / 5.0) * 100)),
+                'status': (
+                    'not-evaluated'
+                    if not matching
+                    else 'mastered'
+                    if cat_avg >= 4.0
+                    else 'improving'
+                ),
+            }
+        )
 
     # 1. Practice Hours factor (max 25)
     hours_ratio = min(1.0, completed_hours / 30.0) if completed_hours > 0 else 0.0
@@ -98,6 +124,7 @@ def predict_test_readiness(pupil_user) -> dict:
         'evaluated_skills_count': len(latest_by_skill),
         'recommended_extra_hours': recommended_extra_hours,
         'weak_areas': weak_areas[:4],
+        'category_breakdown': category_breakdown,
         'latest_mock': (
             {
                 'test_centre': latest_mock.test_centre,

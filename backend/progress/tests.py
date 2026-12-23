@@ -144,3 +144,32 @@ class PassDriveFullPlatformTests(TestCase):
         self.assertEqual(ov_res.status_code, status.HTTP_200_OK)
         self.assertGreaterEqual(ov_res.json()['total_pupils'], 1)
         self.assertGreaterEqual(float(ov_res.json()['paid_revenue_gbp']), 1.0)
+
+    def test_readiness_uses_latest_skill_rating_and_returns_category_breakdown(self):
+        self.client.force_authenticate(user=self.inst_user)
+        # First evaluate a skill at grade 2 (weak), then re-evaluate the same skill at grade 5 (mastered).
+        for rating, notes in [(2, 'Needs prompt on spiral lanes'), (5, 'Clean independent run')]:
+            res = self.client.post(
+                '/api/v1/progress/skills/',
+                {
+                    'pupil': self.inst_user.id,
+                    'category': SkillEvaluation.Category.INDEPENDENT,
+                    'skill_name': 'Sat-Nav Independent Driving',
+                    'rating': rating,
+                    'notes': notes,
+                },
+                format='json',
+            )
+            self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+
+        res = self.client.get(f'/api/v1/progress/readiness/?pupil_id={self.inst_user.id}')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        payload = res.json()
+        self.assertEqual(payload['evaluated_skills_count'], 1)
+        self.assertEqual(payload['avg_skill_rating'], 5.0)
+        self.assertEqual(payload['weak_areas'], [])
+        self.assertEqual(len(payload['category_breakdown']), len(SkillEvaluation.Category.values))
+
+        by_cat = {item['category']: item for item in payload['category_breakdown']}
+        self.assertEqual(by_cat[SkillEvaluation.Category.INDEPENDENT]['status'], 'mastered')
+        self.assertEqual(by_cat[SkillEvaluation.Category.CONTROL]['status'], 'not-evaluated')
